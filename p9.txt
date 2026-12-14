@@ -1,0 +1,42 @@
+# Program 9: K-Nearest Neighbors (KNN) - Iris Classification
+
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import classification_report
+
+# Load Iris dataset
+iris = load_iris()
+
+X, y = iris.data, iris.target
+
+print(iris)
+
+# Split data
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# KNN model
+model = KNeighborsClassifier(n_neighbors=5)
+
+model.fit(X_train, y_train)
+
+# Prediction
+y_pred = model.predict(X_test)
+
+# Detailed report
+print(classification_report(
+    y_test, y_pred, target_names=iris.target_names
+))
+
+# Correct and incorrect predictions
+for i, (actual, pred) in enumerate(zip(y_test, y_pred)):
+    if actual == pred:
+        print("Correct:", i, iris.target_names[actual])
+    else:
+        print(
+            "Misclassified:", i,
+            "Actual =", iris.target_names[actual],
+            "Predicted =", iris.target_names[pred]
+        )

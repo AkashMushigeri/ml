@@ -1,0 +1,54 @@
+# Program 8: Locally Weighted Regression (LWR)
+# Required file: manufacturing_sensor_dataset.csv
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# Load dataset
+df = pd.read_csv("manufacturing_sensor_dataset.csv")
+
+X = df.iloc[:, :-1].values
+y = df.iloc[:, -1].values
+
+# Normalize data
+X = (X - X.mean(0)) / X.std(0)
+
+print(X)
+
+# Locally Weighted Regression
+def lwr(x, tau=0.5):
+    w = np.exp(-np.sum((X - x) ** 2, axis=1) / (2 * tau ** 2))
+
+    A = np.c_[np.ones(len(X)), X]
+    b = np.r_[1, x]
+
+    theta = np.linalg.pinv(A.T @ (w[:, None] * A)) @ A.T @ (w * y)
+
+    return b @ theta
+
+# Predictions
+pred = np.array([lwr(x) for x in X])
+
+print(pred)
+
+# Error
+print("MSE:", round(np.mean((y - pred) ** 2), 2))
+
+# Plot
+plt.plot(y, label="Actual")
+plt.plot(pred, label="LWR")
+plt.xlabel("Sample")
+plt.ylabel("Output Quality")
+plt.title("Locally Weighted Regression")
+plt.legend()
+plt.show()
+
+# New sensor reading
+new = np.array([70, 5, 3, 50, 1000])
+
+new = (
+    new - df.iloc[:, :-1].mean().values
+) / df.iloc[:, :-1].std().values
+
+print("Predicted Quality:", round(lwr(new), 2))
